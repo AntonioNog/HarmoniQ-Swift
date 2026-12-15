@@ -1,37 +1,35 @@
-# HarmoniQ · Swift
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/encabezado-oscuro.png">
+    <img src="assets/encabezado-claro.png" alt="HarmoniQ | Swift" width="820">
+  </picture>
+</p>
 
-[![Pruebas](https://github.com/AntonioNog/HarmoniQ-Swift/actions/workflows/test.yml/badge.svg)](https://github.com/AntonioNog/HarmoniQ-Swift/actions/workflows/test.yml)
+# HarmoniQ
 
-[Python](https://github.com/AntonioNog/HarmoniQ-Python) · [C++](https://github.com/AntonioNog/HarmoniQ-CPP) · [JavaScript](https://github.com/AntonioNog/HarmoniQ-JavaScript) · [Swift](https://github.com/AntonioNog/HarmoniQ-Swift)
+Librería de programación cuántica para Swift: construye circuitos, los valida,
+los dibuja, los simula en el dispositivo, los guarda en HQC, los ejecuta en
+un backend y analiza los resultados.
 
-Crea y simula circuitos con Swift Package Manager. El ejemplo local genera muestras de un par de Bell sin credenciales.
+**Trae un simulador local**, así que se puede ejecutar un circuito y ver su
+vector de estado sin red, sin credenciales y sin costo.
 
-```swift
-import HarmoniQ
-
-let sim = HarmoniQ.local(seed: 42)
-let run = try await sim.run(.bell, shots: 1024)
-print(run.counts)
-```
-
-Ejecuta `swift test` desde la raíz con Xcode y Swift 5.9 o posterior. Para la extensión de grupos de clases consulta la edición Python.
-
-## Formato nativo · [HQC 1](HQC.md)
-
-Guarda el circuito en **.hqc** para editarlo como texto o en **.hqcj** para intercambiar JSON. Ambas opciones conservan las posiciones de la rejilla. No requieren OpenQASM ni un servicio remoto. La exportación OpenQASM sigue disponible para herramientas externas.
+HarmoniQ es **independiente del proveedor**. El lenguaje de circuitos no depende
+de ningún servidor. Para ejecutar en remoto se elige un `Backend`; el que viene
+listo es [PlanQ](https://api-planq.dev.com.pro).
 
 ## Instalación
 
 Xcode ▸ **File ▸ Add Package Dependencies…**
 
 ```
-https://github.com/AntonioNog/HarmoniQ-Swift.git
+https://github.com/AntonioNogueron29/HarmoniQ.git
 ```
 
 O en tu `Package.swift`:
 
 ```swift
-.package(url: "https://github.com/AntonioNog/HarmoniQ-Swift.git", branch: "main")
+.package(url: "https://github.com/AntonioNogueron29/HarmoniQ.git", branch: "main")
 ```
 
 Swift 5.9 · iOS 16 · macOS 13 · tvOS 16 · watchOS 9 · visionOS 1. Sin dependencias externas.
@@ -366,11 +364,11 @@ OpenQASM se queda.
 - **Round-trip exacto.** Compuertas, controles, ángulos, mediciones y rejilla
   vuelven idénticos. Los ángulos, bit a bit: comprobado con 50 010 valores,
   subnormales y extremos incluidos.
-- **El mismo archivo en los cuatro lenguajes**, byte por byte, en las dos
+- **El mismo archivo en los cinco lenguajes**, byte por byte, en las dos
   superficies. Por eso la serialización JSON está definida en la
   especificación y no delegada a la librería del lenguaje: si se delegara,
   Python escribiría `1.0` donde JavaScript escribe `1`.
-- **Cada puerto lee el archivo de los otros tres** y lo reescribe idéntico.
+- **Cada puerto lee el archivo de los otros cuatro** y lo reescribe idéntico.
 - **Errores con línea y columna.** Un archivo mal formado nunca produce un
   circuito a medias: o sale completo, o sale un error.
 
@@ -519,7 +517,7 @@ de serialización con el compositor, el registro y el reporte de diagnóstico.
 - HQC no mejora la interoperabilidad y no pretende hacerlo: OpenQASM lo lee
   todo el ecosistema y eso es efecto de red. El puente a OpenQASM sigue ahí, y
   sigue siendo solo de salida: no hay lector de OpenQASM en ninguno de los
-  cuatro puertos.
+  cinco puertos.
 - Los ángulos parametrizados por nombre (`ry q0 angle=theta`) están reservados
   para HQC 2. La versión 1 los rechaza; no están implementados y no se simula
   que lo estén.

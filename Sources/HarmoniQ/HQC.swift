@@ -333,7 +333,7 @@ extension HQC {
     /// Lee el texto .hqc y devuelve el circuito con lo que lo acompañe.
     public static func fromHQC(_ text: String) throws -> HqcDocument {
         var qubits: Int?
-        var clbits = 0
+        var clbits: Int?
         var name: String?
         var placed: [PlacedGate] = []
         var measurements: [QubitMeasurement] = []
@@ -422,7 +422,8 @@ extension HQC {
                                    line: number, column: 1)
                 }
                 qubits = count
-                clbits = values["clbits"] ?? 0
+                // Ausente vale lo mismo que qubits; cero es cero de verdad.
+                clbits = values["clbits"]
 
             case "meta":
                 guard meta.isEmpty else {
@@ -592,7 +593,7 @@ extension HQC {
             throw HqcError("falta la línea 'circuit'", line: 1, column: 1)
         }
 
-        let circuit = QuantumCircuit(qubits: count, clbits: clbits == 0 ? count : clbits,
+        let circuit = QuantumCircuit(qubits: count, clbits: clbits ?? count,
                                      name: name, restoring: placed,
                                      measurements: measurements)
         return HqcDocument(circuit: circuit, run: run, noise: noise, meta: meta)
