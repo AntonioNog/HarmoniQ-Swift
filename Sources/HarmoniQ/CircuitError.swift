@@ -22,7 +22,8 @@ public enum CircuitError: Error, LocalizedError, Equatable, Sendable {
         case .repeatedQubit(let gate):
             return "La compuerta \(gate.rawValue) repite un cúbit entre objetivos y controles"
         case .unsupportedInQASM(let gate):
-            return "La compuerta \(gate.rawValue) no tiene equivalente en OpenQASM 2.0"
+            return "La compuerta \(gate.rawValue) no tiene equivalente en OpenQASM 2.0; "
+                + "usa HQC, el formato nativo, que no pierde nada"
         case .unsupportedInSimulator(let gate):
             return "El simulador local todavía no implementa la compuerta \(gate.rawValue)"
         case .tooManyQubits(let count, let max):

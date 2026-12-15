@@ -16,6 +16,10 @@ print(run.counts)
 
 Ejecuta `swift test` desde la raíz con Xcode y Swift 5.9 o posterior. Para la extensión de grupos de clases consulta la edición Python.
 
+## Formato nativo · [HQC 1](HQC.md)
+
+Guarda el circuito en **.hqc** para editarlo como texto o en **.hqcj** para intercambiar JSON. Ambas opciones conservan las posiciones de la rejilla. No requieren OpenQASM ni un servicio remoto. La exportación OpenQASM sigue disponible para herramientas externas.
+
 ## Instalación
 
 Xcode ▸ **File ▸ Add Package Dependencies…**
@@ -304,7 +308,73 @@ Si la respuesta del servidor no trae las compuertas, `circuit()` lanza
 `CircuitError.missingCircuitData` en lugar de devolver un circuito vacío;
 `hasCircuitData` permite comprobarlo antes.
 
-## OpenQASM
+## HQC, el formato nativo
+
+HQC es el formato propio de HarmoniQ para guardar, compartir y editar
+circuitos. Dos superficies del mismo modelo, las dos **sin pérdida**: texto
+(`.hqc`) para leer y editar a mano, JSON (`.hqcj`) para la web y las APIs. La
+especificación está en [HQC.md](HQC.md).
+
+```swift
+let text = try HQC.toHQC(.bell, run: RunOptions(shots: 1024))
+try text.write(toFile: "bell.hqc", atomically: true, encoding: .utf8)
+```
+
+```
+harmoniq 1
+circuit "Bell" qubits 2 clbits 2
+
+h       q0 @0,0
+cx      q0 -> q1 @1,0
+measure q0 q1 -> c0 c1
+
+run shots=1024 basis=Z method=auto priority=normal
+```
+
+Y de vuelta:
+
+```swift
+let documento = try HQC.fromHQC(text)
+documento.circuit   // el circuito, con su rejilla intacta
+documento.run       // RunOptions(shots: 1024, …)
+```
+
+El JSON lleva el mismo contenido, para la plataforma y el compositor:
+
+```swift
+try HQC.toHQCJSON(.bell)   // y HQC.fromHQCJSON(texto)
+```
+
+### Qué carga HQC que OpenQASM 2.0 no puede
+
+| | OpenQASM 2.0 | HQC 1 |
+|---|---|---|
+| Rejilla del compositor (columna, fila) | no | sí |
+| Parámetros de ruido | no | sí |
+| Configuración de ejecución (disparos, base, servicio, semilla) | no | sí |
+| Metadatos | no | sí |
+| Vocabulario completo (`cxx`, `rccx`, `rc3x`, `cmult`, `phase_disk`, `q`) | no | sí |
+| Lectura, no solo escritura | no la implementamos | sí |
+| Ángulos que vuelven idénticos al doble original | no garantizado | sí |
+
+Lo que HQC **no** mejora es la interoperabilidad: OpenQASM lo lee todo el
+mundo y eso es efecto de red, no una propiedad del diseño. Por eso el puente a
+OpenQASM se queda.
+
+### Garantías, verificadas
+
+- **Round-trip exacto.** Compuertas, controles, ángulos, mediciones y rejilla
+  vuelven idénticos. Los ángulos, bit a bit: comprobado con 50 010 valores,
+  subnormales y extremos incluidos.
+- **El mismo archivo en los cuatro lenguajes**, byte por byte, en las dos
+  superficies. Por eso la serialización JSON está definida en la
+  especificación y no delegada a la librería del lenguaje: si se delegara,
+  Python escribiría `1.0` donde JavaScript escribe `1`.
+- **Cada puerto lee el archivo de los otros tres** y lo reescribe idéntico.
+- **Errores con línea y columna.** Un archivo mal formado nunca produce un
+  circuito a medias: o sale completo, o sale un error.
+
+## OpenQASM, como puente
 
 ```swift
 let qasm = try circuito.openQASM()
@@ -435,7 +505,7 @@ respetando `Retry-After`. Se ajusta en
 swift test
 ```
 
-127 pruebas cubren la construcción de circuitos, la aritmética de resultados, la
+162 pruebas cubren la construcción de circuitos, la aritmética de resultados, HQC, la
 exportación a OpenQASM, el contrato de serialización con el servidor, el mapeo
 de errores HTTP, la independencia de backend y la física del simulador local,
 contrastada contra valores calculados a mano (sin²(θ/2) en rotaciones, tablas de
@@ -444,14 +514,24 @@ verdad, vectores de Bloch, QFT uniforme) y la de los canales de ruido
 operadores de Kraus y contra sus fórmulas analíticas, además del viaje redondo
 de serialización con el compositor, el registro y el reporte de diagnóstico.
 
+## Límites, sin adornos
+
+- HQC no mejora la interoperabilidad y no pretende hacerlo: OpenQASM lo lee
+  todo el ecosistema y eso es efecto de red. El puente a OpenQASM sigue ahí, y
+  sigue siendo solo de salida: no hay lector de OpenQASM en ninguno de los
+  cuatro puertos.
+- Los ángulos parametrizados por nombre (`ry q0 angle=theta`) están reservados
+  para HQC 2. La versión 1 los rechaza; no están implementados y no se simula
+  que lo estén.
+- El simulador local es un vector de estado denso. No hay ventaja cuántica
+  aquí, es álgebra lineal, y su aleatoriedad es pseudoaleatoria, reproducible
+  con semilla, no apta para criptografía.
+- El modelo de ruido de iones atrapados es una convención de HarmoniQ,
+  calibrable, que no reproduce número por número el de ningún backend remoto.
+
 ## Autoría
 
 © 2026 José Antonio Noguerón Méndez. Todos los derechos reservados.
 
 HarmoniQ es una librería independiente. PlanQ es el backend de referencia que
 implementa, no su propietario.
-
-
-## Desarrollo y soporte
-
-Los ejemplos remotos requieren acceso al proveedor. Guarda las credenciales fuera del repositorio. Al informar un problema, incluye la versión de tu entorno, un circuito mínimo y el resultado esperado. Omite claves, tokens y datos de cuenta.
