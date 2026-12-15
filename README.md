@@ -5,6 +5,10 @@
   </picture>
 </p>
 
+<p align="center">
+  <a href="https://github.com/AntonioNog/HarmoniQ-Swift/actions/workflows/test.yml"><img src="https://github.com/AntonioNog/HarmoniQ-Swift/actions/workflows/test.yml/badge.svg" alt="Pruebas"></a>
+</p>
+
 # HarmoniQ
 
 Librería de programación cuántica para Swift: construye circuitos, los valida,
